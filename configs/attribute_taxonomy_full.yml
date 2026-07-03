@@ -1,0 +1,277 @@
+# attribute_taxonomy_full.yml
+# Complete attribute taxonomy with L0-L3 definitions and prompt templates
+# For Power-CLIP / CSS measurement paper
+
+# =============================================================================
+# TAXONOMY LEVELS DEFINITION
+# =============================================================================
+levels:
+  L0:
+    name: "Device Identity"
+    description: "Categorical device label (optional, only for PURE/DOM-k boundary probe)"
+    use_in_main: false
+  L1:
+    name: "Function & Energy Mode"
+    description: "What the device does (heating, cooling, motor) and energy characteristics"
+    use_in_main: true
+  L2:
+    name: "Behavioral Pattern"
+    description: "Temporal behavior signature (cyclic, impulsive, steady)"
+    use_in_main: true
+  L3:
+    name: "Fine-grained Features"
+    description: "Optional detailed characteristics (startup_surge, standby_draw)"
+    use_in_main: false
+
+# =============================================================================
+# CANONICAL DEVICE SET
+# =============================================================================
+devices:
+  - id: fridge
+    display_name: "Refrigerator"
+    aliases: ["refrigerator", "fridge_freezer"]
+  - id: microwave
+    display_name: "Microwave"
+    aliases: ["microwave_oven"]
+  - id: dish_washer
+    display_name: "Dishwasher"
+    aliases: ["dishwasher", "dish_washer"]
+  - id: washer_dryer
+    display_name: "Washer Dryer"
+    aliases: ["washing_machine", "washer", "dryer", "clothes_dryer"]
+
+# =============================================================================
+# ATTRIBUTE DEFINITIONS (L1 + L2 + L3)
+# =============================================================================
+attributes:
+  # ========== L1: Function & Energy Mode ==========
+  L1:
+    # Function attributes
+    func_cooling:
+      id: "func:cooling"
+      description: "Produces cooling effect (refrigeration, AC)"
+      devices: [fridge]
+    func_heating:
+      id: "func:heating"
+      description: "Produces heat (resistive heating, microwave radiation)"
+      devices: [microwave]
+    func_washing:
+      id: "func:washing"
+      description: "Water-based cleaning cycle"
+      devices: [dish_washer, washer_dryer]
+    func_drying:
+      id: "func:drying"
+      description: "Heat-based drying cycle"
+      devices: [washer_dryer]
+    
+    # Mode attributes
+    mode_compressor:
+      id: "mode:compressor"
+      description: "Compressor-driven operation"
+      devices: [fridge]
+    mode_resistive:
+      id: "mode:resistive"
+      description: "Resistive heating element"
+      devices: [microwave]
+    mode_motor:
+      id: "mode:motor"
+      description: "Motor-driven operation"
+      devices: [dish_washer, washer_dryer]
+    mode_pump:
+      id: "mode:pump"
+      description: "Pump-driven water circulation"
+      devices: [dish_washer]
+    
+    # Energy characteristics
+    energy_low:
+      id: "energy:low"
+      description: "Low average power draw (<200W)"
+      devices: [fridge]
+    energy_mid:
+      id: "energy:mid"
+      description: "Medium power draw (200-1000W)"
+      devices: [dish_washer, washer_dryer]
+    energy_high_peak:
+      id: "energy:high_peak"
+      description: "High peak power (>1000W, short duration)"
+      devices: [microwave]
+
+  # ========== L2: Behavioral Pattern ==========
+  L2:
+    pattern_cyclic:
+      id: "pattern:cyclic"
+      description: "Regular on/off cycles (thermostat-controlled)"
+      devices: [fridge]
+    pattern_steady_base:
+      id: "pattern:steady_base"
+      description: "Consistent baseline power when on"
+      devices: [fridge]
+    pattern_impulsive:
+      id: "pattern:impulsive"
+      description: "Sharp power spikes, rapid on/off"
+      devices: [microwave]
+    pattern_short_burst:
+      id: "pattern:short_burst"
+      description: "Short duration operation (<10 min typical)"
+      devices: [microwave]
+    pattern_multi_stage:
+      id: "pattern:multi_stage"
+      description: "Multiple distinct operational phases"
+      devices: [dish_washer, washer_dryer]
+    pattern_intermittent:
+      id: "pattern:intermittent"
+      description: "Variable on/off within cycle"
+      devices: [dish_washer, washer_dryer]
+    pattern_long_cycle:
+      id: "pattern:long_cycle"
+      description: "Extended operation duration (>30 min)"
+      devices: [dish_washer, washer_dryer]
+
+  # ========== L3: Fine-grained Features (Optional) ==========
+  L3:
+    feature_startup_surge:
+      id: "feature:startup_surge"
+      description: "Inrush current at startup"
+      devices: [fridge, washer_dryer]
+    feature_standby:
+      id: "feature:standby"
+      description: "Non-zero standby power consumption"
+      devices: [microwave, dish_washer]
+    feature_defrost:
+      id: "feature:defrost"
+      description: "Periodic defrost cycle (different power signature)"
+      devices: [fridge]
+    feature_spin_cycle:
+      id: "feature:spin_cycle"
+      description: "High-speed spin phase"
+      devices: [washer_dryer]
+    feature_heat_dry:
+      id: "feature:heat_dry"
+      description: "Heated drying phase"
+      devices: [dish_washer, washer_dryer]
+
+# =============================================================================
+# DEVICE-TO-ATTRIBUTE MAPPING (for ground truth generation)
+# =============================================================================
+device_attributes:
+  fridge:
+    L1: ["func:cooling", "mode:compressor", "energy:low"]
+    L2: ["pattern:cyclic", "pattern:steady_base"]
+    L3: ["feature:startup_surge", "feature:defrost"]
+  microwave:
+    L1: ["func:heating", "mode:resistive", "energy:high_peak"]
+    L2: ["pattern:impulsive", "pattern:short_burst"]
+    L3: ["feature:standby"]
+  dish_washer:
+    L1: ["func:washing", "mode:motor", "mode:pump", "energy:mid"]
+    L2: ["pattern:multi_stage", "pattern:intermittent", "pattern:long_cycle"]
+    L3: ["feature:standby", "feature:heat_dry"]
+  washer_dryer:
+    L1: ["func:washing", "func:drying", "mode:motor", "energy:mid"]
+    L2: ["pattern:multi_stage", "pattern:intermittent", "pattern:long_cycle"]
+    L3: ["feature:startup_surge", "feature:spin_cycle", "feature:heat_dry"]
+
+# =============================================================================
+# PROMPT TEMPLATES (DETERMINISTIC - for E2b robustness test)
+# =============================================================================
+prompt_templates:
+  # Primary template (main experiments)
+  primary:
+    id: "template_A"
+    format: "A power window whose operational attributes are: {attrs}."
+    attr_separator: ", "
+    attr_order: "alphabetical"
+  
+  # Alternative templates (for E2b prompt robustness test)
+  alternatives:
+    template_B:
+      id: "template_B"
+      format: "This electrical load window exhibits the following operational attributes: {attrs}."
+      attr_separator: ", "
+      attr_order: "alphabetical"
+    template_C:
+      id: "template_C"
+      format: "Operational attributes present in this power window: {attrs}."
+      attr_separator: ", "
+      attr_order: "alphabetical"
+
+# =============================================================================
+# GRANULARITY CONFIGURATIONS (for E4 granularity validity test)
+# =============================================================================
+granularity_configs:
+  L0_only:
+    name: "Device Identity Only"
+    levels: [L0]
+    note: "Baseline; expect overfitting to device ID"
+  L1_only:
+    name: "Function & Energy Only"
+    levels: [L1]
+    note: "Core semantic level"
+  L2_only:
+    name: "Behavioral Pattern Only"
+    levels: [L2]
+    note: "Behavior-focused"
+  L1_L2:
+    name: "Function + Behavior"
+    levels: [L1, L2]
+    note: "RECOMMENDED for main experiments"
+  L1_L2_L3:
+    name: "Full Taxonomy"
+    levels: [L1, L2, L3]
+    note: "May be too fine-grained; test in ablation"
+
+# =============================================================================
+# CROSS-DATASET DEVICE MAPPING
+# =============================================================================
+dataset_mapping:
+  REDD:
+    fridge:
+      channels: [5]  # typical; verify per house
+      house_notes:
+        house_1: "channel 5"
+        house_2: "channel 9"
+        house_3: "channel 7"
+        house_4: "channel 5"
+        house_5: "channel 18"
+        house_6: "channel 8"
+    microwave:
+      channels: [11]
+      house_notes:
+        house_1: "channel 11"
+        house_2: "channel 6"
+        house_3: "channel 16"
+    dish_washer:
+      channels: [6]
+      house_notes:
+        house_1: "channel 6"
+        house_2: "channel 10"
+        house_3: "channel 9"
+    washer_dryer:
+      channels: [10, 20]
+      house_notes:
+        house_1: "channel 10 (washer), 20 (dryer)"
+        house_2: "channel 7"
+  
+  REFIT:
+    fridge:
+      appliance_id: 1
+      notes: "Appliance 1 in REFIT schema"
+    microwave:
+      appliance_id: 5
+      notes: "Appliance 5 in REFIT schema"
+    dish_washer:
+      appliance_id: 6
+      notes: "Appliance 6 in REFIT schema"
+    washer_dryer:
+      appliance_id: 2
+      notes: "Appliance 2 (washing machine) in REFIT schema"
+      # Note: REFIT may not have combined washer_dryer; handle accordingly
+
+# =============================================================================
+# ATTRIBUTE STATISTICS
+# =============================================================================
+attribute_stats:
+  note: "Optional dataset-derived statistics; null values indicate unavailable estimates."
+  mean_Y_w_size: null  # mean number of attributes per window
+  std_Y_w_size: null
+  attr_frequency: {}  # per-attribute positive rate

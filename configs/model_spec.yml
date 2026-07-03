@@ -1,0 +1,161 @@
+# model_spec.yml
+# Signal encoder specification for Power-CLIP / CSS measurement paper
+# This file locks down the model architecture to ensure cross-experiment comparability
+
+# =============================================================================
+# TEXT ENCODER (FROZEN - DO NOT MODIFY)
+# =============================================================================
+text_encoder:
+  name: "CLIP ViT-B/32"
+  library: "open_clip"
+  model_name: "ViT-B-32"
+  pretrained: "openai"
+  embedding_dim: 512
+  frozen: true
+  
+  # Version lock for reproducibility
+  version_lock:
+    open_clip_version: "3.2.0"
+    # Alternative: use OpenAI's official CLIP
+    # library: "clip"
+    # model_name: "ViT-B/32"
+
+# =============================================================================
+# SIGNAL ENCODER (TRAINABLE)
+# =============================================================================
+signal_encoder:
+  # Primary architecture: Hybrid Time-Frequency CNN
+  name: "HTF-CNN"
+  version: "v2.0"
+  
+  # Input specification
+  input:
+    grid_sec: 10
+    window_samples: 60  # 10 min @ 10s grid
+    channels: 1  # single power channel per window
+    normalize: true
+    normalize_method: "z_score"  # or "min_max"
+  
+  # Time-domain branch
+  time_branch:
+    type: "conv1d"
+    layers:
+      - {out_channels: 64, kernel_size: 7, stride: 1, padding: 3}
+      - {out_channels: 128, kernel_size: 5, stride: 2, padding: 2}
+      - {out_channels: 256, kernel_size: 3, stride: 2, padding: 1}
+    activation: "gelu"
+    batch_norm: true
+    dropout: 0.1
+  
+  # Frequency-domain branch
+  freq_branch:
+    type: "fft_conv"
+    fft_size: 64
+    layers:
+      - {out_channels: 64, kernel_size: 5, stride: 1, padding: 2}
+      - {out_channels: 128, kernel_size: 3, stride: 2, padding: 1}
+      - {out_channels: 256, kernel_size: 3, stride: 2, padding: 1}
+    activation: "gelu"
+    batch_norm: true
+    dropout: 0.1
+  
+  # Fusion
+  fusion:
+    method: "concat"  # or "attention", "add"
+    hidden_dim: 512
+  
+  # Output projection to text space
+  projection:
+    hidden_dim: 512
+    output_dim: 512  # must match text_encoder.embedding_dim
+    layers: 2
+    activation: "gelu"
+    dropout: 0.1
+
+# =============================================================================
+# TRAINING CONFIGURATION
+# =============================================================================
+training:
+  # Optimizer
+  optimizer: "AdamW"
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  betas: [0.9, 0.999]
+  
+  # Scheduler
+  scheduler: "cosine"
+  warmup_epochs: 3
+  min_lr: 1.0e-6
+  
+  # Training
+  epochs: 100
+  batch_size: 256  # adjust based on GPU memory; test with 128 first
+  gradient_clip: 1.0
+  mixed_precision: true  # fp16 for faster training
+  
+  # Loss
+  loss:
+    type: "symmetric_infonce"
+    temperature: 0.07
+    label_smoothing: 0.0
+  
+  # Checkpoint
+  checkpoint:
+    save_every: 5
+    selection: "last"  # final-checkpoint selection
+    save_optimizer: true
+
+# =============================================================================
+# EVALUATION CONFIGURATION
+# =============================================================================
+evaluation:
+  # Multi-label prediction
+  prediction:
+    method: "top_k"
+    k_fixed: 8  # set from observed mean(|Y_w|)
+    # Alternative: method: "top_|Y|" for oracle-size evaluation
+  
+  # Metrics
+  metrics:
+    primary: ["micro_f1", "jaccard"]
+    secondary: ["macro_f1", "recall_at_k"]
+  
+  # Evaluation stride (for statistical independence)
+  eval_step: "window_size"  # non-overlapping evaluation windows
+
+# =============================================================================
+# REPRODUCIBILITY
+# =============================================================================
+reproducibility:
+  # Seeds
+  split_seed: 0  # fixed for CV
+  model_seeds: [0, 1, 2]  # only for E2 reproducibility test
+  data_seed: 0
+  
+  # Determinism
+  cudnn_deterministic: true
+  cudnn_benchmark: false
+  use_deterministic_algorithms: true
+  
+  # Environment metadata
+  environment:
+    gpu: "RTX 4090 24GB"
+    cuda_version: null  # e.g., "12.1"
+    pytorch_version: null  # e.g., "2.1.0"
+    open_clip_version: "3.2.0"
+
+# =============================================================================
+# ALTERNATIVE ARCHITECTURES (for ablation only)
+# =============================================================================
+alternatives:
+  css:
+    name: "CSS (Contrastive Semantic Similarity)"
+    note: "Original architecture; can be used as ablation baseline"
+    frozen: false
+  
+  power_only_baseline:
+    name: "Power-Only MLP"
+    note: "Uses only mean/std/max power; shortcut detector baseline"
+    input_features: ["mean_power", "std_power", "max_power", "p10", "p90"]
+    hidden_dims: [128, 64]
+    output_dim: 512

@@ -1,0 +1,15 @@
+# Power-CLIP reproducibility dependencies.
+# Pinned to the exact versions on the machine that produced the reported results.
+# Original runs used a CUDA 12.1 PyTorch build (torch==2.5.1+cu121); the base
+# version below is sufficient for installation, and any CUDA wheel matching 2.5.1
+# will reproduce the reported numbers.
+
+torch==2.5.1
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+scikit-learn==1.7.2
+tqdm==4.67.1
+open_clip_torch==3.2.0
+PyYAML==6.0.3
+matplotlib==3.10.8

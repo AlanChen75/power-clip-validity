@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite both the software and the accompanying
+  research article listed under "preferred-citation".
+title: >-
+  Semantic measurement validity in non-intrusive load monitoring via
+  sub-metered appliance-channel traces: Granularity boundaries and failure
+  conditions
+authors:
+  - family-names: Chen
+    given-names: Chung-Kuang
+    orcid: "https://orcid.org/0009-0001-9732-3169"
+    affiliation: >-
+      Graduate Institute of Intelligent Manufacturing Technology (GIMT),
+      National Taiwan University of Science and Technology
+  - family-names: Liang
+    given-names: Shu-Hao
+    affiliation: >-
+      Graduate Institute of Intelligent Manufacturing Technology (GIMT),
+      National Taiwan University of Science and Technology
+license: MIT
+repository-code: "https://github.com/AlanChen75/power-clip-validity"
+keywords:
+  - non-intrusive load monitoring
+  - semantic measurement validity
+  - contrastive learning
+  - distribution shift
+  - measurement-science framework
+preferred-citation:
+  type: article
+  title: >-
+    Semantic measurement validity in non-intrusive load monitoring via
+    sub-metered appliance-channel traces: Granularity boundaries and failure
+    conditions
+  authors:
+    - family-names: Chen
+      given-names: Chung-Kuang
+      orcid: "https://orcid.org/0009-0001-9732-3169"
+    - family-names: Liang
+      given-names: Shu-Hao
+  journal: Measurement
+  publisher:
+    name: Elsevier
+  volume: 286
+  start: 122394
+  year: 2026
+  month: 9
+  doi: 10.1016/j.measurement.2026.122394
+  url: "https://www.sciencedirect.com/science/article/pii/S0263224126021032"

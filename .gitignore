@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.ipynb_checkpoints/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env
+
+# Build / dist
+build/
+dist/
+*.so
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Experiment outputs and large artifacts
+outputs/
+runs/
+logs/
+checkpoints/
+*.pth
+*.ckpt
+*.pt
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+# Local data (datasets are obtained from their public sources; see README)
+# Only exclude root-level /data/ — NOT src/data/ which is a Python package.
+/data/
+*.csv
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

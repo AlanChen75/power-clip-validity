@@ -1,0 +1,60 @@
+# attribute_taxonomy.yml
+# Canonical device set and attribute taxonomy for measurement paper (window-level attribute-set measurand).
+# Keep deterministic ordering; avoid dataset-specific wording here.
+
+levels:
+  L0: ["device_id"]
+  L1: ["function_energy_mode"]
+  L2: ["behavioral_pattern"]
+  # L3 is optional; only include if you can define it consistently across datasets
+  L3: []
+
+attributes:
+  # ---- L0 (optional) ----
+  device_id:
+    fridge: "device:fridge"
+    microwave: "device:microwave"
+    dish_washer: "device:dish_washer"
+    washer_dryer: "device:washer_dryer"
+
+  # ---- L1 (function / energy mode) ----
+  function_energy_mode:
+    fridge:
+      - "func:cooling"
+      - "mode:compressor"
+      - "energy:low_to_mid"
+    microwave:
+      - "func:heating"
+      - "mode:resistive"
+      - "energy:high_peak"
+    dish_washer:
+      - "func:washing"
+      - "mode:motor_pump"
+      - "energy:mid"
+    washer_dryer:
+      - "func:washing"
+      - "mode:motor"
+      - "energy:mid"
+      - "func:drying"   # include only if both datasets truly have drying behavior
+
+  # ---- L2 (behavior) ----
+  behavioral_pattern:
+    fridge:
+      - "pattern:cyclic"
+      - "pattern:steady_base"
+    microwave:
+      - "pattern:impulsive"
+      - "pattern:short_burst"
+    dish_washer:
+      - "pattern:multi_stage_cycle"
+      - "pattern:intermittent"
+    washer_dryer:
+      - "pattern:multi_stage_cycle"
+      - "pattern:intermittent"
+
+# Canonical device list (use these IDs everywhere)
+devices:
+  - fridge
+  - microwave
+  - dish_washer
+  - washer_dryer

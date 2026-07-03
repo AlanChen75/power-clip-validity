@@ -1,0 +1,47 @@
+# device_thresholds.yml
+# Record derived thresholds per dataset/device for auditable activity detection.
+# thr_d should be computed using the SAME rule for all datasets unless explicitly overridden.
+
+rule:
+  description: "thr_d = max(base_watt, P10 + 3*MAD) computed from device-channel power on the canonical grid."
+  base_watt_default: 10
+  override_allowed: true
+  override_requires_note: true
+
+tau_on:
+  default: 0.10
+  sensitivity: [0.05, 0.10, 0.20]
+
+datasets:
+  REDD:
+    grid_sec: 10
+    max_gap_sec: 0
+    devices:
+      fridge:
+        thr_watt: null
+        note: ""
+      microwave:
+        thr_watt: null
+        note: ""
+      dish_washer:
+        thr_watt: null
+        note: ""
+      washer_dryer:
+        thr_watt: null
+        note: ""
+  REFIT:
+    grid_sec: 10
+    max_gap_sec: 60
+    devices:
+      fridge:
+        thr_watt: null
+        note: ""
+      microwave:
+        thr_watt: null
+        note: ""
+      dish_washer:
+        thr_watt: null
+        note: ""
+      washer_dryer:
+        thr_watt: null
+        note: ""
