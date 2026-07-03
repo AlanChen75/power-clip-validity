@@ -1,6 +1,6 @@
 """
 REDD per-house attribute distribution divergence analysis.
-Purpose: substantiate Fold 1 (H3) reversal explanation in §5.9.
+Purpose: substantiate Fold 1 (H3) reversal explanation in §5.6.
 
 Output: outputs/redd_per_house_attribute_divergence.json
 """

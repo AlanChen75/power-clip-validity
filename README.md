@@ -1,11 +1,18 @@
 # Power-CLIP: Semantic Measurement Validity for NILM — Reproducibility Code
 
+> **Note on URLs in the paper.** The published Data Availability statement lists
+> `https://anonymous.4open.science/r/power-clip-validity` as a review-time
+> anonymous mirror. This GitHub repository is the canonical, permanent location
+> of the code accompanying the paper
+> ([DOI 10.1016/j.measurement.2026.122394](https://doi.org/10.1016/j.measurement.2026.122394)).
+> The anonymous mirror redirects here after its expiry.
+
 Code accompanying *"Semantic Measurement Validity in Non-Intrusive Load Monitoring via
 Sub-metered Appliance-Channel Traces: Granularity Boundaries and Failure Conditions"*
-(Measurement). It implements the falsifiable validity-test protocol: train/test split
-generation, the Component-Level Semantic Space (CSS) contrastive model, the power-matched
-(PM) decoy negative control, reproducibility / granularity / distribution-shift diagnostics,
-and the REFIT cross-dataset protocol-portability check.
+(Measurement, 2026, vol. 286, art. 122394). It implements the falsifiable validity-test
+protocol: train/test split generation, the Component-Level Semantic Space (CSS) contrastive
+model, the power-matched (PM) decoy negative control, reproducibility / granularity /
+distribution-shift diagnostics, and the REFIT cross-dataset protocol-portability check.
 
 This is the framework that produced the reported results.
 
@@ -73,9 +80,9 @@ PYTHONPATH=src python refit/analyze_redd_attribute_divergence.py
 | Paper element | Code |
 |---|---|
 | §3 protocol / paper split | src/data/redd_loader.py, src/config.py |
-| §5.5 E5/E6-PM decoy (Δ=0.4367) | src/eval/negative_controls.py, src/experiments/e6_negative_controls.py |
+| §5.3 E5/E6-PM decoy (Δ=0.4367) | src/eval/negative_controls.py, src/experiments/e6_negative_controls.py |
 | §5.4 granularity (L1/L2) | src/experiments/e4_granularity.py + configs/attribute_taxonomy*.yml |
 | §5.x reproducibility (seeds) | src/experiments/e2_reproducibility.py |
 | §5.6 / E9 distribution shift | src/experiments/e9_shift.py, src/run_e9_analysis.py |
-| §5.8 / E10 purity gate (DOM-k) | src/experiments/e10_purity.py |
+| §5.5 / E8 purity gate (DOM-k) | src/experiments/e10_purity.py |
 | Appendix §I REFIT | refit/*.py |
